@@ -1,0 +1,54 @@
+name: Deploy para GitHub Pages
+
+on:
+  # Roda sempre que houver um push na branch main
+  push:
+    branches: ['main']
+  # Permite rodar o workflow manualmente pela aba Actions do GitHub
+  workflow_dispatch:
+
+# Permissões necessárias para o GitHub Pages publicar o build
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Garante que apenas um deploy rode por vez
+concurrency:
+  group: 'pages'
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: baixar código (Checkout)
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: 'npm'
+
+      - name: instalar dependências
+        run: npm ci
+
+      - name: compilar build do projeto
+        run: npm run build
+
+      - name: preparar artefato para o Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: publicar no gitHub pages
+        id: deployment
+        uses: actions/deploy-pages@v4
