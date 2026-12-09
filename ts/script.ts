@@ -1,16 +1,18 @@
-/* ==========================================================================
-   PORTFÓLIO TRADICIONAL — script.js
+const menuBtn = document.getElementById("menuBtn");
+const nav = document.getElementById("nav");
+const btnTema = document.querySelector("#btnTema");
+const ano = document.getElementById("ano");
+const iframeCurriculo = document.querySelector<HTMLIFrameElement>(".iframe-curriculo");
 
-   Diferente da versão em terminal, aqui o conteúdo já está todo escrito
-   no HTML. O JavaScript só cuida de três comportamentos:
+/* modal do curriculo*/
+const modal = document.getElementById('modalCurriculo') as HTMLDialogElement;
+const verModal = document.getElementById('btnCurriculo');
+const btnFechar = document.getElementById('btnFecharModal');
+const btnBaixar = document.getElementById('btnBaixar');
 
-   1. Abrir/fechar o menu no celular
-   2. Marcar o link do menu da seção que está visível na tela
-   3. Fazer as seções aparecerem com uma animação suave ao rolar a página
-
-   E uma linha solta no fim para atualizar o ano do rodapé.
-   ========================================================================== */
-
+if(!menuBtn || !nav || !btnTema || !ano || !modal || !verModal || !btnFechar || !btnBaixar || !iframeCurriculo) {
+  throw new Error("Algum elemento não foi encontrado no DOM");
+}
 
 /* --------------------------------------------------------------------------
    1. MENU DO CELULAR
@@ -18,17 +20,21 @@
    liga um ao outro: clicar no botão alterna a classe "aberto" no menu,
    que é o gatilho que o CSS usa pra mostrar/esconder (ver style.css).
    -------------------------------------------------------------------------- */
-const menuBtn = document.getElementById("menuBtn");
-const nav = document.getElementById("nav");
+
 
 function alternarMenu(forcarFechado = false) {
   // Se forcarFechado for true, o menu sempre fecha (abrir = false).
   // Caso contrário, inverte o estado atual: se estava aberto, fecha; se
   // estava fechado, abre.
-  const abrir = forcarFechado ? false : !nav.classList.contains("aberto");
-
-  nav.classList.toggle("aberto", abrir);
-  menuBtn.setAttribute("aria-expanded", String(abrir));
+  
+  if(nav && menuBtn){
+    const abrir = forcarFechado ? false : !nav.classList.contains("aberto");
+    nav.classList.toggle("aberto", abrir);
+    menuBtn.setAttribute("aria-expanded", String(abrir));
+  }else{
+    throw new Error("Elementos nav ou menuBtn não encontrados no DOM");
+  }
+  
 }
 
 menuBtn.addEventListener("click", () => alternarMenu());
@@ -47,7 +53,7 @@ nav.querySelectorAll("a").forEach((link) => {
    delas fica visível, marca o link correspondente do menu como ativo.
    -------------------------------------------------------------------------- */
 const secoes = document.querySelectorAll("main section[id]");
-const linksNav = document.querySelectorAll(".nav-link");
+const linksNav = document.querySelectorAll<HTMLAnchorElement>(".nav-link");
 
 const observadorMenu = new IntersectionObserver(
   (entradas) => {
@@ -103,7 +109,7 @@ elementosReveal.forEach((el) => observadorReveal.observe(el));
  * já vai entrar com o tema escuro ativado ao inves do
  * tema branco padrão, isso se ele não apagar o localStorage até lá
  */
-const btnTema = document.querySelector("#btnTema");
+
 const htmlTag = document.documentElement;
 
 btnTema.addEventListener("click", function (event) {
@@ -129,20 +135,20 @@ btnTema.addEventListener("click", function (event) {
    Pega o ano atual do sistema, pra você nunca precisar lembrar de
    atualizar o "© 2026" manualmente ano que vem.
    -------------------------------------------------------------------------- */
-document.getElementById("ano").textContent = new Date().getFullYear();
+ano.textContent = new Date().getFullYear().toString();
 
-const modal = document.getElementById('modalCurriculo');
-const verModal = document.getElementById('btnCurriculo');
-const btnFechar = document.getElementById('btnFecharModal');
-const btnBaixar = document.getElementById('btnBaixar');
+/* codigo do modal */
+
+const urlCurriculo = new URL("../assets/curriculo-2026.pdf", import.meta.url).href;
+iframeCurriculo.src = urlCurriculo;
 
 verModal.addEventListener('click', () => modal.showModal());
 btnFechar.addEventListener('click', () => modal.close());
 
 btnBaixar.addEventListener('click', () => {
   const link = document.createElement('a');
-  link.href = "assets/Curriculo Luiz Fernando de Santana Rutka.pdf";
-  link.download = "Curriculo-Luiz-Santana.pdf";
+  link.href = urlCurriculo;
+  link.download = "curriculo-2026.pdf";
   link.click();
 });
 
