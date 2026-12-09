@@ -2,6 +2,7 @@ const menuBtn = document.getElementById("menuBtn");
 const nav = document.getElementById("nav");
 const btnTema = document.querySelector("#btnTema");
 const ano = document.getElementById("ano");
+const iframeCurriculo = document.querySelector<HTMLIFrameElement>(".iframe-curriculo");
 
 /* modal do curriculo*/
 const modal = document.getElementById('modalCurriculo') as HTMLDialogElement;
@@ -9,7 +10,7 @@ const verModal = document.getElementById('btnCurriculo');
 const btnFechar = document.getElementById('btnFecharModal');
 const btnBaixar = document.getElementById('btnBaixar');
 
-if(!menuBtn || !nav || !btnTema || !ano || !modal || !verModal || !btnFechar || !btnBaixar) {
+if(!menuBtn || !nav || !btnTema || !ano || !modal || !verModal || !btnFechar || !btnBaixar || !iframeCurriculo) {
   throw new Error("Algum elemento não foi encontrado no DOM");
 }
 
@@ -138,12 +139,15 @@ ano.textContent = new Date().getFullYear().toString();
 
 /* codigo do modal */
 
+const urlCurriculo = new URL("../assets/Curriculo_Luiz_Fernando_Rutka.pdf", import.meta.url).href;
+iframeCurriculo.src = urlCurriculo;
+
 verModal.addEventListener('click', () => modal.showModal());
 btnFechar.addEventListener('click', () => modal.close());
 
 btnBaixar.addEventListener('click', () => {
   const link = document.createElement('a');
-  link.href = "assets/Curriculo Luiz Fernando de Santana Rutka.pdf";
+  link.href = urlCurriculo;
   link.download = "Curriculo-Luiz-Santana.pdf";
   link.click();
 });
