@@ -139,7 +139,7 @@ ano.textContent = new Date().getFullYear().toString();
 
 /* codigo do modal */
 
-const urlCurriculo = new URL("../assets/Curriculo_Luiz_Fernando_Rutka.pdf", import.meta.url).href;
+const urlCurriculo = new URL("../assets/curriculo-2026.pdf", import.meta.url).href;
 iframeCurriculo.src = urlCurriculo;
 
 verModal.addEventListener('click', () => modal.showModal());
@@ -148,7 +148,7 @@ btnFechar.addEventListener('click', () => modal.close());
 btnBaixar.addEventListener('click', () => {
   const link = document.createElement('a');
   link.href = urlCurriculo;
-  link.download = "Curriculo-Luiz-Santana.pdf";
+  link.download = "curriculo-2026.pdf";
   link.click();
 });
 
